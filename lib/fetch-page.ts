@@ -3,7 +3,7 @@ import http from "node:http";
 import https from "node:https";
 import { isIP } from "node:net";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
-import type { Readable } from "node:stream";
+import { pipeline, type Readable } from "node:stream";
 
 import { ConvertError } from "@/lib/errors";
 import { isBlockedIp } from "@/lib/net-guard";
@@ -56,17 +56,19 @@ function charsetOf(contentType: string, head: Buffer): string {
 }
 
 function decompress(res: http.IncomingMessage): Readable {
-  switch (res.headers["content-encoding"]?.toLowerCase()) {
-    case "gzip":
-    case "x-gzip":
-      return res.pipe(createGunzip());
-    case "br":
-      return res.pipe(createBrotliDecompress());
-    case "deflate":
-      return res.pipe(createInflate());
-    default:
-      return res;
-  }
+  const encoding = res.headers["content-encoding"]?.toLowerCase();
+  const inflater =
+    encoding === "gzip" || encoding === "x-gzip"
+      ? createGunzip()
+      : encoding === "br"
+        ? createBrotliDecompress()
+        : encoding === "deflate"
+          ? createInflate()
+          : null;
+  if (!inflater) return res;
+  // pipeline은 원본 응답의 오류(시간 초과로 인한 중단 등)를 압축 해제 스트림에 전달한다.
+  // pipe()를 쓰면 전달되지 않아 읽기가 끝나지 않고 처리하지 않은 error 이벤트도 남는다.
+  return pipeline(res, inflater, () => {});
 }
 
 function requestOnce(url: URL, signal: AbortSignal, isBlocked: (ip: string) => boolean): Promise<http.IncomingMessage> {

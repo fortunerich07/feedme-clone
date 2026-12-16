@@ -37,6 +37,10 @@ beforeAll(async () => {
     } else if (path === "/big") {
       res.writeHead(200, { "content-type": "text/html" });
       res.end("a".repeat(2000));
+    } else if (path === "/slow-gzip") {
+      res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
+      res.write(Buffer.from([0x1f, 0x8b, 0x08, 0x00]));
+      // 압축 스트림을 끝내지 않는다
     } else if (path === "/slow") {
       res.writeHead(200, { "content-type": "text/html" });
       res.write("<html>");
@@ -96,6 +100,9 @@ test("응답 크기 상한을 넘으면 fetch_failed", async () => {
 test("시간 상한을 넘으면 fetch_failed", async () => {
   expect(await code(fetchPage(`${base}/slow`, { ...open, timeoutMs: 200 }))).toBe("fetch_failed");
 });
+test("압축 응답이 도중에 멈춰도 시간 상한에서 fetch_failed로 끝난다", async () => {
+  expect(await code(fetchPage(`${base}/slow-gzip`, { ...open, timeoutMs: 300 }))).toBe("fetch_failed");
+}, 3000);
 test("연결이 안 되면 fetch_failed", async () => {
   expect(await code(fetchPage("http://127.0.0.1:1/", open))).toBe("fetch_failed");
 });
