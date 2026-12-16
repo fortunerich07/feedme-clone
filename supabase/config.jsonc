@@ -1,0 +1,12 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "feedme-clone",
+
+  // 원격 프로젝트에 이 파일이 선언한 항목만 반영된다. 선언하지 않은 항목은 그대로 둔다.
+  "auth": {
+    "email": {
+      // 기간이 짧은 과정에서는 기본 메일 서비스(시간당 2통)가 가입을 막을 수 있어 끈다.
+      "enable_confirmations": false
+    }
+  }
+}
