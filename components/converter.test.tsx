@@ -231,3 +231,15 @@ test("클립보드 쓰기가 실패하면 열어 둔 탭을 닫고 안내한다"
   expect(tab.location.href).toBe("");
   expect(within(document.body).queryByText("본문을 복사했습니다")).not.toBeInTheDocument();
 });
+
+test("변환 결과 카드에서 로그인하지 않은 사용자는 로그인 안내를, 로그인한 사용자는 저장 버튼을 본다", async () => {
+  render(<Converter />);
+  await convertWith();
+  expect(screen.getByText("로그인하면 저장할 수 있습니다")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "저장" })).not.toBeInTheDocument();
+  cleanup();
+
+  render(<Converter signedIn />);
+  await convertWith();
+  expect(screen.getByRole("button", { name: "저장" })).toBeInTheDocument();
+});

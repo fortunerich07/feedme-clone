@@ -1,20 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileTextIcon, ExternalLinkIcon, CircleAlertIcon, Loader2Icon, XIcon } from "lucide-react";
+import { FileTextIcon, CircleAlertIcon, Loader2Icon, XIcon } from "lucide-react";
 
-import { ExportPanel } from "@/components/export-panel";
-import { MarkdownView } from "@/components/markdown-view";
+import { ArticleCard } from "@/components/article-card";
+import { SaveButton } from "@/components/save-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ERROR_COPY, type ConvertErrorCode } from "@/lib/errors";
-import { displayTitle, domainOf, type Article } from "@/lib/export";
+import { type Article } from "@/lib/export";
 import { normalizeUrl } from "@/lib/url";
 
 type View =
@@ -23,7 +22,7 @@ type View =
   | { kind: "error"; code: ConvertErrorCode }
   | { kind: "result"; article: Article; id: number };
 
-export function Converter() {
+export function Converter({ signedIn = false }: { signedIn?: boolean }) {
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState(false);
   const [view, setView] = useState<View>({ kind: "empty" });
@@ -153,30 +152,11 @@ export function Converter() {
         )}
 
         {view.kind === "result" && (
-          <Card className="gap-0 overflow-hidden py-0">
-            <CardHeader className="gap-1.5 px-5 py-5">
-              <CardTitle role="heading" aria-level={2} className="text-xl leading-snug [overflow-wrap:anywhere]">
-                {displayTitle(view.article)}
-              </CardTitle>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
-                {view.article.author && <span>{view.article.author}</span>}
-                <a
-                  href={view.article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 [overflow-wrap:anywhere] hover:text-foreground hover:underline"
-                >
-                  {domainOf(view.article.url)}
-                  <ExternalLinkIcon className="size-3.5" />
-                </a>
-                <span>· {view.article.markdown.length.toLocaleString("ko-KR")}자</span>
-              </div>
-            </CardHeader>
-            <Separator />
-            <ExportPanel key={view.id} article={view.article} />
-            <Separator />
-            <MarkdownView markdown={view.article.markdown} />
-          </Card>
+          <ArticleCard
+            key={view.id}
+            article={view.article}
+            actions={<SaveButton article={view.article} signedIn={signedIn} />}
+          />
         )}
       </div>
     </div>
