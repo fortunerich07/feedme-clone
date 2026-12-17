@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { displayTitle, domainOf, type Article } from "@/lib/export";
 
-/** 변환 결과와 저장한 글 상세가 함께 쓰는 글 카드. `actions`는 제목 아래에 놓인다. */
+/** 변환 결과와 저장한 글 상세가 함께 쓰는 글 카드. `actions`는 제목·메타 아래, 내보내기 영역 위의 별도 행에 놓인다. */
 export function ArticleCard({ article, actions }: { article: Article; actions?: React.ReactNode }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
@@ -27,8 +27,13 @@ export function ArticleCard({ article, actions }: { article: Article; actions?: 
           </a>
           <span>· {article.markdown.length.toLocaleString("ko-KR")}자</span>
         </div>
-        {actions && <div className="pt-2.5">{actions}</div>}
       </CardHeader>
+      {actions && (
+        <>
+          <Separator />
+          <div className="px-5 py-3.5">{actions}</div>
+        </>
+      )}
       <Separator />
       <ExportPanel article={article} />
       <Separator />

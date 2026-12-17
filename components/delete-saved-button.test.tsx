@@ -54,6 +54,7 @@ test("redirectTo가 있으면 삭제 뒤 그 주소로 이동한다", async () =
   fireEvent.click(screen.getByRole("button", { name: "삭제: 제목" }));
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "삭제" }));
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/saved"));
+  expect(router.refresh).not.toHaveBeenCalled();
 });
 
 test("삭제에 실패하면 대화상자에 오류를 보이고 닫지 않는다", async () => {
@@ -64,4 +65,6 @@ test("삭제에 실패하면 대화상자에 오류를 보이고 닫지 않는�
   expect(await screen.findByRole("alert")).toHaveTextContent("삭제하지 못했습니다");
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(router.refresh).not.toHaveBeenCalled();
+  // 승인된 화면: 실패하면 확인 버튼이 '다시 시도'로 바뀐다.
+  expect(within(screen.getByRole("dialog")).getByRole("button", { name: "다시 시도" })).toBeEnabled();
 });

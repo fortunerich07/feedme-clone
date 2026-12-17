@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2Icon, Trash2Icon } from "lucide-react";
+import { CircleAlertIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,8 +31,9 @@ export function DeleteSavedButton({ id, title, redirectTo }: { id: string; title
       // 이미 지워진 글(404)도 목표 상태에 도달했으므로 성공으로 본다.
       if (!res.ok && res.status !== 404) throw new Error("delete failed");
       setOpen(false);
+      // 이동할 곳이 있으면 이동만 하고, 없으면 지금 화면을 새로 불러온다.
       if (redirectTo) router.push(redirectTo);
-      router.refresh();
+      else router.refresh();
     } catch {
       setFailed(true);
     } finally {
@@ -52,17 +54,19 @@ export function DeleteSavedButton({ id, title, redirectTo }: { id: string; title
         <Trash2Icon data-icon="inline-start" />
         삭제
       </DialogTrigger>
-      <DialogContent showCloseButton={false}>
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle>저장한 글을 삭제할까요?</DialogTitle>
+          <DialogTitle>이 글을 삭제할까요?</DialogTitle>
           <DialogDescription className="[overflow-wrap:anywhere]">
             「{title}」을(를) 삭제하면 되돌릴 수 없습니다.
           </DialogDescription>
         </DialogHeader>
         {failed && (
-          <p role="alert" className="text-sm text-destructive">
-            삭제하지 못했습니다. 잠시 뒤 다시 시도하세요.
-          </p>
+          <Alert variant="destructive" role="alert">
+            <CircleAlertIcon />
+            <AlertTitle>삭제하지 못했습니다</AlertTitle>
+            <AlertDescription>네트워크 상태를 확인하고 잠시 후 다시 시도하세요.</AlertDescription>
+          </Alert>
         )}
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>
@@ -70,7 +74,7 @@ export function DeleteSavedButton({ id, title, redirectTo }: { id: string; title
           </Button>
           <Button variant="destructive" disabled={busy} onClick={remove}>
             {busy && <Loader2Icon data-icon="inline-start" className="animate-spin" />}
-            삭제
+            {failed ? "다시 시도" : "삭제"}
           </Button>
         </DialogFooter>
       </DialogContent>
