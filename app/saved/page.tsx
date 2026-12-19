@@ -20,7 +20,7 @@ export default async function SavedPage({ searchParams }: PageProps<"/saved">) {
   // 소유자 제한은 행 수준 보안이 맡는다.
   const { data, error } = await supabase
     .from("saved_articles")
-    .select("id, title, url, saved_at")
+    .select("id, title, author, url, saved_at")
     .order("saved_at", { ascending: false })
     .limit(limit + 1);
   if (error) throw new Error("saved list failed");

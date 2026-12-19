@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { displayTitle, domainOf } from "@/lib/export";
 
-export type SavedItem = { id: string; title: string; url: string; saved_at: string };
+export type SavedItem = { id: string; title: string; author: string; url: string; saved_at: string };
 
 export const formatSavedDate = (iso: string) =>
   new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
@@ -43,7 +43,9 @@ export function SavedList({ items, nextHref }: { items: SavedItem[]; nextHref: s
                 <Link href={`/saved/${item.id}`} className="flex min-w-0 flex-col gap-1 hover:underline">
                   <span className="font-medium leading-snug [overflow-wrap:anywhere]">{title}</span>
                   <span className="text-[13px] text-muted-foreground">
-                    {domainOf(item.url)} · {formatSavedDate(item.saved_at)}
+                    {[item.title.trim() ? domainOf(item.url) : "", item.author, `${formatSavedDate(item.saved_at)} 저장`]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </Link>
                 <div className="shrink-0">
